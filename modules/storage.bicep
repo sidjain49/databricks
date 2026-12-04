@@ -31,7 +31,7 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
 
     // Explicit network security rules
     networkAcls: {
-      bypass: 'None'
+      bypass: 'AzureServices'
       defaultAction: 'Deny'
       ipRules: []
       virtualNetworkRules: []
