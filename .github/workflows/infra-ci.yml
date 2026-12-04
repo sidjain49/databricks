@@ -1,0 +1,58 @@
+
+name: Infrastructure CI Pipeline
+
+# Pipeline manually run karne ke liye
+on:
+  workflow_dispatch:
+
+# Minimum required permission
+permissions:
+  contents: read
+
+jobs:
+
+  bicep-validation:
+
+    name: Bicep Validation
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Step 1 - Download repository code
+      - name: Checkout Code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Step 2 - Install Bicep CLI
+      - name: Install Bicep CLI
+        run: az bicep install
+
+      # Step 3 - Check Bicep Version
+      - name: Check Bicep Version
+        run: az bicep version
+
+      # Step 4 - Bicep Lint
+      - name: Bicep Lint
+        run: az bicep lint --file main.bicep
+
+      # Step 5 - Bicep Build
+      - name: Bicep Build
+        run: az bicep build --file main.bicep
+
+      # Step 6 - DEV Parameters
+      - name: Validate DEV Parameters
+        run: az bicep build-params --file environments/dev.bicepparam
+
+      # Step 7 - PRE-UAT Parameters
+      - name: Validate PRE-UAT Parameters
+        run: az bicep build-params --file environments/uat.bicepparam
+
+      # Step 8 - PROD Parameters
+      - name: Validate PROD Parameters
+        run: az bicep build-params --file environments/prod.bicepparam
+
+      # Step 9 - Success Message
+      - name: CI Validation Completed
+        run: echo "Infrastructure CI validation successful"

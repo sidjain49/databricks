@@ -1,0 +1,31 @@
+# Generated Bicep ARM templates
+/main.json
+/modules/**/*.json
+
+# Generated environment parameter files
+/environments/*.json
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+
+# Azure local configuration
+.azure/
+
+# VS Code local settings
+.vscode/
+
+# Python generated files
+__pycache__/
+.venv/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
