@@ -53,23 +53,28 @@ jobs:
       - name: Validate PROD Parameters
         run: az bicep build-params --file environments/prod.bicepparam
 
-      # Step 9 - Success Message
-      - name: CI Validation Completed
-        run: echo "Infrastructure CI validation successful"
       # Step 9 - Install Checkov
       - name: Install Checkov
         run: |
           python3 -m venv "$RUNNER_TEMP/checkov"
-          "$RUNNER_TEMP/checkov/bin/pip" install checkov
+          "$RUNNER_TEMP/checkov/bin/pip" install checkov==3.4.14
           echo "$RUNNER_TEMP/checkov/bin" >> "$GITHUB_PATH"
 
       # Step 10 - Checkov Version
       - name: Checkov Version
         run: checkov --version
 
-      # Step 11 - Infrastructure Security Scan
+      # Step 11 - Checkov Parameter Support
+      - name: Checkov Parameter Support
+        run: |
+          checkov --help | grep -iE 'parameter|variable|arm' || true
+
+      # Step 12 - Infrastructure Security Scan
       - name: Checkov Security Scan
         run: |
           ls -lh main.json
           checkov -f main.json --framework arm
-          
+
+      # Step 13 - Success Message
+      - name: CI Validation Completed
+        run: echo "Infrastructure CI validation successful"
