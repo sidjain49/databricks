@@ -1,4 +1,7 @@
 
+@minLength(3)
+@maxLength(24)
+@description('Globally unique lowercase alphanumeric storage account name')
 param storageAccountName string
 param location string
 param tags object
