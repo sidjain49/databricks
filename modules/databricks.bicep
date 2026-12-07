@@ -24,9 +24,13 @@ resource databricks 'Microsoft.Databricks/workspaces@2024-05-01' = {
 
     publicNetworkAccess: 'Disabled'
 
-    requiredNsgRules: 'AllRules'
+    requiredNsgRules: 'NoAzureDatabricksRules'
 
     parameters: {
+
+      prepareEncryption: {
+    value: true
+  }
       enableNoPublicIp: {
         value: true
       }
@@ -49,3 +53,4 @@ resource databricks 'Microsoft.Databricks/workspaces@2024-05-01' = {
 output workspaceId string = databricks.id
 output workspaceName string = databricks.name
 output workspaceUrl string = databricks.properties.workspaceUrl
+output storageEncryptionPrincipalId string = databricks.properties.storageAccountIdentity.principalId

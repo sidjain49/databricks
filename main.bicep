@@ -113,6 +113,7 @@ module accessconnectordetails './modules/accessconnector.bicep' = {
   ]
 }
 
+
 // Storage RBAC
 module rbacdetails './modules/rbac.bicep' = {
   name: 'rbac-deployment-${environment}'
@@ -135,6 +136,16 @@ module databricksdetails './modules/databricks.bicep' = {
     hostSubnetName: vnetdetails.outputs.hostSubnetName
     containerSubnetName: vnetdetails.outputs.containerSubnetName
     tags: tags
+  }
+}
+// Databricks CMK RBAC Permission
+module cmkrbacdetails './modules/cmk-rbac.bicep' = {
+  name: 'cmk-rbac-deployment-${environment}'
+  scope: resourceGroup(rgName)
+
+  params: {
+    keyVaultName: keyvaultdetails.outputs.keyVaultName
+    principalId: databricksdetails.outputs.storageEncryptionPrincipalId
   }
 }
 
@@ -258,6 +269,9 @@ module monitoringdetails './modules/monitoring.bicep' = {
 module browserauthpe './modules/privateendpoint.bicep' = if (environment == 'dev') {
   name: 'browser-auth-pe-${environment}'
   scope: resourceGroup(rgName)
+  dependsOn: [
+    dbxpe
+  ]
   params: {
     privateEndpointName: 'pe-dbx-browser-auth-${environment}'
     location: location
@@ -300,3 +314,4 @@ output dfsPrivateEndpointId string = dfspe.outputs.privateEndpointId
 output keyVaultPrivateEndpointId string = kvpe.outputs.privateEndpointId
 output databricksPrivateEndpointId string = dbxpe.outputs.privateEndpointId
 output natGatewayId string = natgatewaydetails.outputs.natGatewayId
+output cmkRoleAssignmentId string = cmkrbacdetails.outputs.roleAssignmentId
