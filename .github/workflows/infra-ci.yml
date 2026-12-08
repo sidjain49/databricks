@@ -68,6 +68,13 @@ jobs:
       - name: Checkov Parameter Support
         run: |
           checkov --help | grep -iE 'parameter|variable|arm' || true
+      # Temporary Storage Account naming diagnostic
+      - name: Storage Naming Diagnostic
+        run: |
+          checkov -f main.json --framework arm --check CKV_AZURE_43 
+      - name: Bicep Source Security Scan
+        run: |
+          checkov -d modules --framework bicep --check CKV_AZURE_40,CKV_AZURE_43                   
 
       # Step 12 - Infrastructure Security Scan
       - name: Checkov Security Scan
