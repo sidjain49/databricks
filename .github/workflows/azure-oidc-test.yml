@@ -1,0 +1,31 @@
+
+name: Azure OIDC Connection Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  azure-login-test:
+    runs-on: ubuntu-latest
+    environment: DEV
+
+    steps:
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure Connection
+        run: az account show --output table
+
+      - name: List Resource Groups
+        run: az group list --output table
+
+      - name: Connection Success
+        run: echo "Azure OIDC authentication successful"
