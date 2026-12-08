@@ -25,15 +25,14 @@ resource databricks 'Microsoft.Databricks/workspaces@2024-05-01' = {
     publicNetworkAccess: 'Disabled'
 
     requiredNsgRules: 'NoAzureDatabricksRules'
-
-    parameters: {
-
-      prepareEncryption: {
+parameters: {
+  prepareEncryption: {
     value: true
   }
-      enableNoPublicIp: {
-        value: true
-      }
+
+  enableNoPublicIp: {
+    value: true
+  }
 
       customVirtualNetworkId: {
         value: vnetId
