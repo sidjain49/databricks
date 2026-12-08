@@ -1,0 +1,145 @@
+
+name: Infrastructure DEV CD Pipeline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infrastructure-dev
+  cancel-in-progress: false
+
+jobs:
+
+  # JOB 1 - VALIDATION AND SECURITY SCAN
+
+  validation:
+    name: Infrastructure Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Install Bicep CLI
+        run: az bicep install
+
+      - name: Bicep Lint
+        run: az bicep lint --file main.bicep
+
+      - name: Bicep Build
+        run: az bicep build --file main.bicep
+
+      - name: Validate DEV Parameters
+        run: |
+          az bicep build-params \
+            --file environments/dev.bicepparam
+
+      - name: Install Checkov
+        run: |
+          python3 -m venv "$RUNNER_TEMP/checkov"
+          "$RUNNER_TEMP/checkov/bin/pip" install checkov==3.4.14
+          echo "$RUNNER_TEMP/checkov/bin" >> "$GITHUB_PATH"
+
+      - name: Infrastructure Security Scan
+        run: checkov -f main.json --framework arm
+
+  # JOB 2 - AZURE WHAT-IF
+
+  what-if:
+    name: DEV Infrastructure What-If
+    needs: validation
+    runs-on: ubuntu-latest
+    environment: DEV
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Azure OIDC Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Bicep
+        run: az bicep install
+
+      - name: Azure What-If
+        run: |
+          az deployment sub what-if \
+            --name dbx-dev-whatif \
+            --location centralindia \
+            --template-file main.bicep \
+            --parameters environments/dev.bicepparam
+
+  # JOB 3 - INFRASTRUCTURE DEPLOYMENT
+
+  deploy-dev:
+    name: Deploy DEV Infrastructure
+    needs: what-if
+    runs-on: ubuntu-latest
+    environment: DEV
+
+    # Deployment disabled until security clearance
+    if: ${{ false }}
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Azure OIDC Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Bicep
+        run: az bicep install
+
+      - name: Deploy Infrastructure
+        run: |
+          az deployment sub create \
+            --name dbx-dev-${{ github.run_id }} \
+            --location centralindia \
+            --template-file main.bicep \
+            --parameters environments/dev.bicepparam
+
+      - name: Configure Databricks DBFS CMK
+        shell: bash
+        run: |
+          KEY_URI=$(az deployment sub show \
+            --name "dbx-dev-${{ github.run_id }}" \
+            --query "properties.outputs.cmkKeyUri.value" \
+            --output tsv)
+
+          if [[ -z "$KEY_URI" ]]; then
+            echo "ERROR: CMK Key URI not found"
+            exit 1
+          fi
+
+          bash scripts/configure-dbfs-cmk.sh \
+            "rg-dbx-dev" \
+            "dbw-dbx-dev-01" \
+            "$KEY_URI"
+
+      - name: Verify Resources
+        run: |
+          az resource list \
+            --resource-group rg-dbx-dev \
+            --output table
+
+      - name: Deployment Completed
+        run: echo "DEV infrastructure deployment completed"
