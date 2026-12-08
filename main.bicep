@@ -9,6 +9,8 @@ targetScope = 'subscription'
 param environment string
 
 param location string
+@description('Expiration timestamp for the Databricks encryption key')
+param keyExpiration int
 
 var rgName = 'rg-dbx-${environment}'
 
@@ -93,6 +95,7 @@ module keyvaultdetails './modules/keyvault.bicep' = {
     keyVaultName: 'kv-${environment}-${uniqueString(subscription().id, rgName)}'
     location: location
     tags: tags
+    keyExpiration: keyExpiration
   }
   dependsOn: [
     rgdetails

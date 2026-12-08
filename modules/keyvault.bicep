@@ -4,7 +4,7 @@ param location string
 param tags object
 
 @description('Expiration timestamp for the Databricks encryption key')
-param keyExpiration int = dateTimeToEpoch(dateTimeAdd(utcNow(), 'P1Y'))
+param keyExpiration int
 
 resource keyvault 'Microsoft.KeyVault/vaults@2023-07-01' = {
   name: keyVaultName
