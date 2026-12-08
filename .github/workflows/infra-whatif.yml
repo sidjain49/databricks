@@ -1,0 +1,54 @@
+
+name: Infrastructure DEV What-If
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  infrastructure-whatif:
+    runs-on: ubuntu-latest
+    environment: DEV
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure Subscription
+        run: az account show --output table
+
+      - name: Install Bicep CLI
+        run: az bicep install
+
+      - name: Bicep Build
+        run: az bicep build --file main.bicep
+
+      - name: Azure Infrastructure Validation
+        run: |
+          az deployment sub validate \
+            --location centralindia \
+            --template-file main.bicep \
+            --parameters environments/dev.bicepparam \
+            --validation-level ProviderNoRbac
+
+      - name: Azure Infrastructure What-If
+        run: |
+          az deployment sub what-if \
+            --name dbx-dev-whatif \
+            --location centralindia \
+            --template-file main.bicep \
+            --parameters environments/dev.bicepparam \
+            --validation-level ProviderNoRbac
+
+      - name: What-If Completed
+        run: echo "DEV infrastructure What-If completed"
