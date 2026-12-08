@@ -315,3 +315,7 @@ output keyVaultPrivateEndpointId string = kvpe.outputs.privateEndpointId
 output databricksPrivateEndpointId string = dbxpe.outputs.privateEndpointId
 output natGatewayId string = natgatewaydetails.outputs.natGatewayId
 output cmkRoleAssignmentId string = cmkrbacdetails.outputs.roleAssignmentId
+// Databricks CMK configuration outputs
+output cmkKeyName string = keyvaultdetails.outputs.cmkKeyName
+output cmkKeyUri string = keyvaultdetails.outputs.cmkKeyUri
+output keyVaultUri string = keyvaultdetails.outputs.keyVaultUri

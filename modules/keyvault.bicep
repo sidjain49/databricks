@@ -3,6 +3,9 @@ param keyVaultName string
 param location string
 param tags object
 
+@description('Expiration timestamp for the Databricks encryption key')
+param keyExpiration int = dateTimeToEpoch(dateTimeAdd(utcNow(), 'P1Y'))
+
 resource keyvault 'Microsoft.KeyVault/vaults@2023-07-01' = {
   name: keyVaultName
   location: location
@@ -11,7 +14,7 @@ resource keyvault 'Microsoft.KeyVault/vaults@2023-07-01' = {
     tenantId: tenant().tenantId
     sku: {
       family: 'A'
-      name: 'standard'
+      name: 'premium'
     }
     enableRbacAuthorization: true
     enableSoftDelete: true
@@ -32,7 +35,7 @@ resource dbfsKey 'Microsoft.KeyVault/vaults/keys@2023-07-01' = {
   name: 'databricks-dbfs-cmk'
 
   properties: {
-    kty: 'RSA'
+    kty: 'RSA-HSM'
     keySize: 2048
 
     keyOps: [
@@ -42,6 +45,7 @@ resource dbfsKey 'Microsoft.KeyVault/vaults/keys@2023-07-01' = {
 
     attributes: {
       enabled: true
+      exp: keyExpiration
     }
   }
 }
