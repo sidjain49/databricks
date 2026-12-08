@@ -52,3 +52,29 @@ jobs:
 
       - name: What-If Completed
         run: echo "DEV infrastructure What-If completed"
+
+
+      - name: Azure Infrastructure What-If
+        run: |
+          az deployment sub what-if \
+            --name dbx-dev-whatif \
+            --location centralindia \
+            --template-file main.bicep \
+            --parameters environments/dev.bicepparam \
+            --validation-level ProviderNoRbac \
+            --result-format FullResourcePayloads \
+            --no-pretty-print \
+            --output json > whatif-dev.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Automated Security Validation
+        run: |
+          python scripts/validate-security.py whatif-dev.json
+
+
+
+        
