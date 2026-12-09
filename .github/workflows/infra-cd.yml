@@ -51,13 +51,40 @@ jobs:
             --soft-fail-on CKV_AZURE_43,CKV_AZURE_40,CKV2_AZURE_48
 
 
-  # JOB 2 - AZURE WHAT-IF
 
+  # JOB 2 - AZURE WHAT-IF AND SECURITY VALIDATION
+
+  what-if:
+    name: Azure What-If and Security Validation
+    needs: validation
+    runs-on: ubuntu-latest
+    environment: DEV
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Azure OIDC Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Bicep CLI
+        run: az bicep install
+
+      - name: Azure CLI Version
+        run: az version
 
       - name: Azure What-If
         run: |
           az deployment sub what-if \
-            --name dbx-dev-whatif \
+            --name dbx-dev-whatif-${{ github.run_id }} \
             --location centralindia \
             --template-file main.bicep \
             --parameters environments/dev.bicepparam \
@@ -74,6 +101,8 @@ jobs:
       - name: Automated Security Validation
         run: |
           python scripts/validate-security.py whatif-dev.json
+
+
 
   # JOB 3 - INFRASTRUCTURE DEPLOYMENT
 
