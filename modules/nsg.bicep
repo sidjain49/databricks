@@ -3,10 +3,21 @@ param nsgName string
 param location string
 param tags object
 
-resource nsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
+@description('Reuse existing NSG without modifying Databricks managed rules')
+param useExistingNsg bool = false
+
+// Create NSG for first-time deployment
+resource nsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' = if (!useExistingNsg) {
   name: nsgName
   location: location
   tags: tags
 }
-output nsgId string = nsg.id
-output nsgName string = nsg.name
+
+// Reference existing NSG
+resource existingNsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' existing = {
+  name: nsgName
+}
+
+// Outputs
+output nsgId string = useExistingNsg ? existingNsg.id : nsg!.id
+output nsgName string = nsgName

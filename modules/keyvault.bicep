@@ -32,7 +32,7 @@ resource keyvault 'Microsoft.KeyVault/vaults@2023-07-01' = {
 // Customer-Managed Key for Databricks DBFS
 resource dbfsKey 'Microsoft.KeyVault/vaults/keys@2023-07-01' = {
   parent: keyvault
-  name: 'databricks-dbfs-cmk'
+  name: 'databricks-dbfs-cmk-hsm'
 
   properties: {
     kty: 'RSA-HSM'

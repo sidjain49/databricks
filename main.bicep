@@ -9,6 +9,8 @@ targetScope = 'subscription'
 param environment string
 
 param location string
+@description('Reuse existing Databricks NSG')
+param useExistingNsg bool = false
 @description('Expiration timestamp for the Databricks encryption key')
 param keyExpiration int
 
@@ -39,18 +41,24 @@ module rgdetails './modules/rg.bicep' = {
 }
 
 // Network Security Group
+
+// Network Security Group
 module nsgdetails './modules/nsg.bicep' = {
   name: 'nsg-deployment-${environment}'
   scope: resourceGroup(rgName)
+
   params: {
     nsgName: 'nsg-dbx-${environment}'
     location: location
     tags: tags
+    useExistingNsg: useExistingNsg
   }
+
   dependsOn: [
     rgdetails
   ]
 }
+
 
 // Virtual Network and Subnets
 
