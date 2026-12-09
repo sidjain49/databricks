@@ -34,8 +34,9 @@ KEY_SOURCE=$(az databricks workspace show \
     --query "parameters.encryption.value.keySource" \
     --output tsv)
 
-if [[ "$KEY_SOURCE" != "Microsoft.KeyVault" ]]; then
+if [[ "${KEY_SOURCE,,}" != "microsoft.keyvault" ]]; then
     echo "ERROR: DBFS CMK verification failed"
+    echo "Actual key source: $KEY_SOURCE"
     exit 1
 fi
 
